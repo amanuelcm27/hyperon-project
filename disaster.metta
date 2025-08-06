@@ -13,6 +13,14 @@
 !(add-atom &kb (: FACT6 (Observation flood_risk DireDawa)))
 !(add-atom &kb (: FACT7 (Observation needs_shelter Hawassa)))
 !(add-atom &kb (: FACT8 (Observation earthquake_zone Hawassa)))
+!(add-atom &kb (: FACT9 (Observation disease_outbreak Mekelle)))
+!(add-atom &kb (: FACT10 (Observation contaminated_water Mekelle)))
+!(add-atom &kb (: FACT11 (Observation high_population_density AddisAbaba)))
+!(add-atom &kb (: FACT12 (Observation lack_of_transport Gambella)))
+!(add-atom &kb (: FACT13 (Observation conflict_zone Gondar)))
+!(add-atom &kb (: FACT14 (Observation limited_food_supply Gambella)))
+!(add-atom &kb (: FACT15 (Observation earthquake_zone DebreBirhan)))
+!(add-atom &kb (: FACT16 (Observation infrastructure_damage DebreBirhan)))
 
 
 ;; -------- Rules Base --------
@@ -56,6 +64,35 @@
   (-> (Inference $x urgent_need)
       (-> (Inference $x medical_crisis)
           (Inference $x critical_zone)))))
+;; Rule 8: Disease outbreak + contaminated water → health crisis
+!(add-atom &kb (: health-crisis-rule
+  (-> (Observation disease_outbreak $x)
+      (-> (Observation contaminated_water $x)
+          (Inference $x health_crisis)))))
+
+;; Rule 9: Conflict + no medical facility → emergency zone
+!(add-atom &kb (: emergency-zone-rule
+  (-> (Observation conflict_zone $x)
+      (-> (Observation has_no_medical_facility $x)
+          (Inference $x emergency_zone)))))
+
+;; Rule 10: Earthquake + infrastructure damage → unsafe zone
+!(add-atom &kb (: unsafe-zone-rule
+  (-> (Observation earthquake_zone $x)
+      (-> (Observation infrastructure_damage $x)
+          (Inference $x unsafe_zone)))))
+
+;; Rule 11: High population + disease → outbreak risk
+!(add-atom &kb (: outbreak-risk-rule
+  (-> (Observation high_population_density $x)
+      (-> (Observation disease_outbreak $x)
+          (Inference $x outbreak_risk)))))
+
+;; Rule 12: Food + transport issues → logistic crisis
+!(add-atom &kb (: logistic-crisis-rule
+  (-> (Observation limited_food_supply $x)
+      (-> (Observation lack_of_transport $x)
+          (Inference $x logistic_crisis)))))
 
 ;; -------- Backward Chainer --------
 (: bc_bem (-> Atom Nat Atom))
@@ -97,7 +134,21 @@
 !(syn &kb (fromNumber 4) (: $prf (Inference Hawassa must_evacuate)))
 
 ;; Test: Is Gondar in critical condition?
-!(syn &kb (fromNumber 4) (: $prf (Inference Gondar critical_zone)))
+!(syn &kb (fromNumber 4) (: $prf (Observation needs_food $x)))
+;; What is the status of Mekelle?
+!(syn &kb (fromNumber 4) (: $prf (Inference Mekelle health_crisis)))
+
+;; Is Gondar an emergency zone?
+!(syn &kb (fromNumber 4) (: $prf (Inference Gondar emergency_zone)))
+
+;; Is DebreBirhan unsafe?
+!(syn &kb (fromNumber 4) (: $prf (Inference DebreBirhan unsafe_zone)))
+
+;; Is Addis Ababa at outbreak risk?
+!(syn &kb (fromNumber 4) (: $prf (Inference AddisAbaba outbreak_risk)))
+
+;; Is Gambella facing a logistics crisis?
+!(syn &kb (fromNumber 4) (: $prf (Inference Gambella logistic_crisis)))
 
 
 
